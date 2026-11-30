@@ -1,4 +1,4 @@
-//  commandRegister.hpp (Tessera)
+//  token.hpp (Tessera)
 //  Tessera — Math expression parser, evaluator and visualizer.
 //
 //  Copyright (C) 2026 Alexander Sharzhukov
@@ -18,20 +18,22 @@
 
 #pragma once
 #include <tessera/common/common.hpp>
-#include <tessera/core/command.hpp>
+#include <tessera/common/AtomData.hpp>
+#include <tessera/legacy/core/lexer.hpp>
 
 namespace tessera {
     namespace core {
-        class commandRegister
+        class token
         {
         private:
-            std::vector<command> m_commandList;
+            std::vector<Atom> m_memoryAtomList;
         public:
-            commandRegister();
-            ~commandRegister();
+            token();
+            ~token();
 
-            void RegisterCommand(const command& cmd);
-            void PrintCommandList();
+            void SetAtomList(const std::vector<Atom>& atomList);
+            std::vector<Atom> GetAtomList() const;
+            void PrintMathToken();
         };
     }
 }

@@ -18,23 +18,3 @@
 
 #pragma once
 #include <tessera/common/common.hpp>
-
-namespace tessera {
-    namespace core {
-        class command
-        {
-        private:
-            std::string m_commandName;
-            std::string m_commandDescription;
-        public:
-            command();
-            command(std::string commandName, std::string commandDescription);
-            ~command();
-
-            void SetCommandName(std::string commandName);
-            void SetCommandDescription(std::string commandDescription);
-            std::string GetCommandName() const;
-            std::string GetCommandDescription() const;
-        };
-    }
-}

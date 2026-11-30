@@ -1,4 +1,4 @@
-//  parser.hpp (Tessera)
+//  commandRegister.hpp (Tessera)
 //  Tessera — Math expression parser, evaluator and visualizer.
 //
 //  Copyright (C) 2026 Alexander Sharzhukov
@@ -18,32 +18,20 @@
 
 #pragma once
 #include <tessera/common/common.hpp>
-#include <tessera/common/AtomData.hpp>
-#include <tessera/core/lexer.hpp>
-#include <tessera/core/context.hpp>
+#include <tessera/legacy/core/command.hpp>
 
 namespace tessera {
     namespace core {
-        class parser
+        class commandRegister
         {
         private:
-            std::vector<std::string> m_tokensData;
-            double m_resultMath;
-
-            //TODO: prioriti znak and brackets
-            int GetPriority(const std::string& znak);
-            double ExecuteZnak(double a, double b, const std::string& znak);
-            void ParseTokens();
+            std::vector<command> m_commandList;
         public:
-            parser();
-            ~parser();
+            commandRegister();
+            ~commandRegister();
 
-            void SetTokensData(const std::vector<std::string>& tokensData);
-            bool CheckTokensData();
-            bool TransformTokenToResult();
-
-            double GetResultMath() const;
-            void PrintResult();
+            void RegisterCommand(const command& cmd);
+            void PrintCommandList();
         };
     }
 }

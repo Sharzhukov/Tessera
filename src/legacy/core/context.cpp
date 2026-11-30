@@ -1,4 +1,4 @@
-//  commandRegister.cpp (Tessera)
+//  context.cpp (Tessera)
 //  Tessera — Math expression parser, evaluator and visualizer.
 //
 //  Copyright (C) 2026 Alexander Sharzhukov
@@ -16,26 +16,32 @@
 //  You should have received a copy of the GNU General Public License
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-#include <tessera/core/commandRegister.hpp>
+#include <tessera/legacy/core/context.hpp>
 
 namespace tessera {
     namespace core {
-        commandRegister::commandRegister() : m_commandList{} {
-            RegisterCommand(command("help", "Show all Tessera commands"));
-            RegisterCommand(command("clear", "Clear console session"));
-            RegisterCommand(command("exit", "Exit Tessera calculator"));
+        context::context() : m_variables{}, m_constants{}, m_lastResult{} {
+            InitConstants();
         }
 
-        commandRegister::~commandRegister() {}
-
-        void commandRegister::RegisterCommand(const command& cmd) {
-            m_commandList.push_back(cmd);
+        void context::InitConstants() {
+            m_constants[ComAtomConstant::e_pi] = 3.141592653589793;
+            m_constants[ComAtomConstant::e_euler] = 2.718281828459045;
+            m_constants[ComAtomConstant::e_goldenRatio] = 1.618033988749895;
+            m_constants[ComAtomConstant::e_g0] = 9.80665;
         }
 
-        void commandRegister::PrintCommandList() {
-            for (size_t i = 0; i < m_commandList.size(); i++) {
-                std::cout << m_commandList[i].GetCommandName() << " - " << m_commandList[i].GetCommandDescription() << std::endl;
+        void context::SetVariable(std::string varName, double varValue) {
+            m_variables[varName] = varValue;
+        }
+
+        double context::GetVariable(std::string varName) const {
+            auto t_it = m_variables.find(varName);
+            if (t_it != m_variables.end()) {
+                return t_it->second;
             }
+
+            return 0.0;
         }
     }
 }

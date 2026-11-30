@@ -1,4 +1,4 @@
-//  context.cpp (Tessera)
+//  command.cpp (Tessera)
 //  Tessera — Math expression parser, evaluator and visualizer.
 //
 //  Copyright (C) 2026 Alexander Sharzhukov
@@ -16,32 +16,31 @@
 //  You should have received a copy of the GNU General Public License
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-#include <tessera/core/context.hpp>
+#include <tessera/legacy/core/command.hpp>
 
 namespace tessera {
     namespace core {
-        context::context() : m_variables{}, m_constants{}, m_lastResult{} {
-            InitConstants();
+        command::command() : m_commandName{}, m_commandDescription{} {}
+
+        command::command(std::string commandName, std::string commandDescription)
+            : m_commandName{commandName}, m_commandDescription{commandDescription} {}
+
+        command::~command() {}
+
+        void command::SetCommandName(std::string commandName) {
+            m_commandName = commandName;
         }
 
-        void context::InitConstants() {
-            m_constants[ComAtomConstant::e_pi] = 3.141592653589793;
-            m_constants[ComAtomConstant::e_euler] = 2.718281828459045;
-            m_constants[ComAtomConstant::e_goldenRatio] = 1.618033988749895;
-            m_constants[ComAtomConstant::e_g0] = 9.80665;
+        void command::SetCommandDescription(std::string commandDescription) {
+            m_commandDescription = commandDescription;
         }
 
-        void context::SetVariable(std::string varName, double varValue) {
-            m_variables[varName] = varValue;
+        std::string command::GetCommandName() const {
+            return m_commandName;
         }
 
-        double context::GetVariable(std::string varName) const {
-            auto t_it = m_variables.find(varName);
-            if (t_it != m_variables.end()) {
-                return t_it->second;
-            }
-
-            return 0.0;
+        std::string command::GetCommandDescription() const {
+            return m_commandDescription;
         }
     }
 }

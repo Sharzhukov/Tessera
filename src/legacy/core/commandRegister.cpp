@@ -1,4 +1,4 @@
-//  token.cpp (Tessera)
+//  commandRegister.cpp (Tessera)
 //  Tessera — Math expression parser, evaluator and visualizer.
 //
 //  Copyright (C) 2026 Alexander Sharzhukov
@@ -16,24 +16,25 @@
 //  You should have received a copy of the GNU General Public License
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-#include <tessera/core/token.hpp>
+#include <tessera/legacy/core/commandRegister.hpp>
 
 namespace tessera {
     namespace core {
-        token::token() : m_memoryAtomList{} {}
-        token::~token() {}
-
-        void token::SetAtomList(const std::vector<Atom>& atomList) {
-            m_memoryAtomList = atomList;
+        commandRegister::commandRegister() : m_commandList{} {
+            RegisterCommand(command("help", "Show all Tessera commands"));
+            RegisterCommand(command("clear", "Clear console session"));
+            RegisterCommand(command("exit", "Exit Tessera calculator"));
         }
 
-        std::vector<Atom> token::GetAtomList() const {
-            return m_memoryAtomList;
+        commandRegister::~commandRegister() {}
+
+        void commandRegister::RegisterCommand(const command& cmd) {
+            m_commandList.push_back(cmd);
         }
 
-        void token::PrintMathToken() {
-            for (size_t i = 0; i < m_memoryAtomList.size(); i++) {
-                std::cout << "atom " << m_memoryAtomList[i].GetAtomPosition() << ": " << m_memoryAtomList[i].GetAtomValue() << std::endl;
+        void commandRegister::PrintCommandList() {
+            for (size_t i = 0; i < m_commandList.size(); i++) {
+                std::cout << m_commandList[i].GetCommandName() << " - " << m_commandList[i].GetCommandDescription() << std::endl;
             }
         }
     }
