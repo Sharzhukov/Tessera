@@ -31,7 +31,14 @@
 #include <stdexcept>
 
 namespace tessera {
-    namespace common {}
-    namespace components {}
-    namespace core {}
+    namespace current {
+        namespace common {}
+        namespace components {}
+        namespace core {}
+    }
+    inline namespace legacy {
+        namespace common {}
+        namespace components {}
+        namespace core {}
+    }
 }

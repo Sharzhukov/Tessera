@@ -45,6 +45,7 @@ option(TESSERA_BUILD_TESTS        "Build tests"                               ON
 option(TESSERA_WARNINGS_AS_ERRORS "Treat warnings as errors"                  OFF)
 option(TESSERA_ENABLE_SANITIZERS  "Enable ASan + UBSan"                       OFF)
 option(BUILD_SHARED_LIBS          "Build shared library instead of static"    OFF)
+option(TESSERA_BUILD_LEGACY       "Build legacy API versions (legacy_v1, etc.)" ON)
 
 # ============================================================
 #  Helpers
@@ -88,8 +89,23 @@ endfunction()
 if(TESSERA_BUILD_LIBRARY)
 
     file(GLOB_RECURSE TESSERA_CORE_SOURCES CONFIGURE_DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/current/*.cpp"
     )
+
+    file(GLOB_RECURSE TESSERA_CORE_HEADERS CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/include/tessera/current/*.hpp"
+    )
+
+    if(TESSERA_BUILD_LEGACY)
+        file(GLOB_RECURSE TESSERA_LEGACY_SOURCES CONFIGURE_DEPENDS
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/legacy_*/*.cpp"
+        )
+        file(GLOB_RECURSE TESSERA_LEGACY_HEADERS CONFIGURE_DEPENDS
+            "${CMAKE_CURRENT_SOURCE_DIR}/include/tessera/legacy_*/*.hpp"
+        )
+        list(APPEND TESSERA_CORE_SOURCES ${TESSERA_LEGACY_SOURCES})
+        list(APPEND TESSERA_CORE_HEADERS ${TESSERA_LEGACY_HEADERS})
+    endif()
 
     if(NOT TESSERA_CORE_SOURCES)
         message(STATUS "tessera: no sources in src/ yet — using placeholder")
@@ -98,23 +114,7 @@ if(TESSERA_BUILD_LIBRARY)
         set(TESSERA_CORE_SOURCES "${CMAKE_CURRENT_BINARY_DIR}/_placeholder.cpp")
     endif()
 
-    add_library(TesseraCore ${TESSERA_CORE_SOURCES}
-        include/tessera/common/common.hpp
-        src/common/common.cpp
-        include/tessera/common/AtomData.hpp
-        src/common/AtomData.cpp
-        include/tessera/core/command.hpp
-        src/core/command.cpp
-        include/tessera/core/commandRegister.hpp
-        src/core/commandRegister.cpp
-        include/tessera/core/context.hpp
-        src/core/context.cpp
-        include/tessera/core/lexer.hpp
-        src/core/lexer.cpp
-        include/tessera/core/parser.hpp
-        src/core/parser.cpp
-        include/tessera/core/token.hpp
-        src/core/token.cpp)
+    add_library(TesseraCore ${TESSERA_CORE_SOURCES} ${TESSERA_CORE_HEADERS})
     add_library(Tessera::Core ALIAS TesseraCore)
 
     # Windows: export all symbols for shared library builds
@@ -235,5 +235,6 @@ if(PROJECT_IS_TOP_LEVEL)
     message(STATUS "  Tests      : ${TESSERA_BUILD_TESTS}")
     message(STATUS "  Werror     : ${TESSERA_WARNINGS_AS_ERRORS}")
     message(STATUS "  Sanitizers : ${TESSERA_ENABLE_SANITIZERS}")
+    message(STATUS "  Legacy     : ${TESSERA_BUILD_LEGACY}")
     message(STATUS "")
 endif()
