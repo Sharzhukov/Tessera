@@ -18,8 +18,8 @@
 
 #include <cstdlib>
 #include <tessera/common/common.hpp>
-#include <tessera/core/lexer.hpp>
-#include <tessera/core/parser.hpp>
+#include <tessera/legacy/core/lexer.hpp>
+#include <tessera/legacy/core/parser.hpp>
 
 int main() {
     tessera::core::lexer lex;
