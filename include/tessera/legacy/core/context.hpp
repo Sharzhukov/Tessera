@@ -22,7 +22,7 @@
 
 using ComAtomConstant = tessera::common::AtomConstant;
 
-namespace tessera {
+namespace tessera::legacy {
     namespace core {
         struct context
         {

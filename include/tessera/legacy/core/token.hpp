@@ -21,7 +21,7 @@
 #include <tessera/common/AtomData.hpp>
 #include <tessera/legacy/core/lexer.hpp>
 
-namespace tessera {
+namespace tessera::legacy {
     namespace core {
         class token
         {

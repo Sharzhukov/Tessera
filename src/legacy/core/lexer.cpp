@@ -18,7 +18,7 @@
 
 #include <tessera/legacy/core/lexer.hpp>
 
-namespace tessera {
+namespace tessera::legacy {
     namespace core {
 
         // ---- Atom ----

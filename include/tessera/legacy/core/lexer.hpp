@@ -27,7 +27,7 @@ using ComAtomDataType = tessera::common::AtomDataType;
 using ComAtomMark = tessera::common::AtomMark;
 using ComAtomConstant = tessera::common::AtomConstant;
 
-namespace tessera {
+namespace tessera::legacy {
     namespace core {
 
         class Atom

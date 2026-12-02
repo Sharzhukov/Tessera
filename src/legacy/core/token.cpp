@@ -18,7 +18,7 @@
 
 #include <tessera/legacy/core/token.hpp>
 
-namespace tessera {
+namespace tessera::legacy {
     namespace core {
         token::token() : m_memoryAtomList{} {}
         token::~token() {}

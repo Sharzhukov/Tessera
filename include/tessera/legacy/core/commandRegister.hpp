@@ -20,7 +20,7 @@
 #include <tessera/common/common.hpp>
 #include <tessera/legacy/core/command.hpp>
 
-namespace tessera {
+namespace tessera::legacy {
     namespace core {
         class commandRegister
         {
