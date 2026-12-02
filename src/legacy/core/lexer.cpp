@@ -24,18 +24,18 @@ namespace tessera {
         // ---- Atom ----
         Atom::Atom() : m_ComAtomDataType{ComAtomDataType::e_unknown}, m_ComAtomMark{ComAtomMark::e_plus}, m_atomPosition{}, m_atomValue{} {}
 
-        Atom::Atom(ComAtomDataType& ComAtomDataType, ComAtomMark& ComAtomMark, unsigned int& atomPosition)
-            : m_ComAtomDataType{ComAtomDataType}, m_ComAtomMark{ComAtomMark}, m_atomPosition{atomPosition}, m_atomValue{} {}
+        Atom::Atom(ComAtomDataType& atomType, ComAtomMark& atomMark, unsigned int& atomPosition)
+            : m_ComAtomDataType{atomType}, m_ComAtomMark{atomMark}, m_atomPosition{atomPosition}, m_atomValue{} {}
 
-        Atom::Atom(ComAtomDataType ComAtomDataType, ComAtomMark ComAtomMark, unsigned int atomPosition, std::string atomValue)
-            : m_ComAtomDataType{ComAtomDataType}, m_ComAtomMark{ComAtomMark}, m_atomPosition{atomPosition}, m_atomValue{atomValue} {}
+        Atom::Atom(ComAtomDataType atomType, ComAtomMark atomMark, unsigned int atomPosition, std::string atomValue)
+            : m_ComAtomDataType{atomType}, m_ComAtomMark{atomMark}, m_atomPosition{atomPosition}, m_atomValue{atomValue} {}
 
-        void Atom::SetComAtomDataType(ComAtomDataType& ComAtomDataType) {
-            m_ComAtomDataType = ComAtomDataType;
+        void Atom::SetComAtomDataType(ComAtomDataType& atomType) {
+            m_ComAtomDataType = atomType;
         }
 
-        void Atom::SetComAtomMark(ComAtomMark& ComAtomMark) {
-            m_ComAtomMark = ComAtomMark;
+        void Atom::SetComAtomMark(ComAtomMark& atomMark) {
+            m_ComAtomMark = atomMark;
         }
 
         void Atom::SetAtomPosition(unsigned int& atomPosition) {
