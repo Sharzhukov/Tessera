@@ -205,15 +205,15 @@ endif()
 # ============================================================
 #  Экспорт compile_commands.json в корень проекта
 # ============================================================
-if(CMAKE_EXPORT_COMPILE_COMMANDS)
-    set(SRC_FILE "${CMAKE_BINARY_DIR}/compile_commands.json")
-    set(DST_FILE "${CMAKE_SOURCE_DIR}/compile_commands.json")
-
+if(CMAKE_EXPORT_COMPILE_COMMANDS AND CMAKE_GENERATOR MATCHES "Ninja|Makefiles")
     add_custom_target(copy_compile_commands ALL
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SRC_FILE} ${DST_FILE}
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_BINARY_DIR}/compile_commands.json"
+            "${CMAKE_SOURCE_DIR}/compile_commands.json"
         COMMENT "Copying compile_commands.json to project root"
     )
 endif()
+
 
 # ============================================================
 #  Status
