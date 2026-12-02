@@ -26,15 +26,23 @@ jobs:
           - label: Linux
             runner: ubuntu-24.04
             preset: linux-debug-strict
+            release_preset: linux-release
+            release_target: linux-x86_64
           - label: Linux ASan + UBSan
             runner: ubuntu-24.04
             preset: linux-debug-asan
+            release_preset: ''
+            release_target: ''
           - label: macOS
             runner: macos-15
             preset: macos-debug
+            release_preset: macos-release
+            release_target: macos-universal
           - label: Windows
             runner: windows-2022
             preset: windows-debug
+            release_preset: windows-release
+            release_target: windows-x86_64
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -46,6 +54,45 @@ jobs:
         run: cmake --build --preset ${{ matrix.preset }} --parallel 3
       - name: Test
         run: ctest --preset ${{ matrix.preset }} --no-tests=error
+
+      - name: Configure release
+        if: matrix.release_preset != ''
+        run: cmake --preset ${{ matrix.release_preset }} -DTESSERA_BUILD_LEGACY=OFF
+      - name: Build release
+        if: matrix.release_preset != ''
+        run: cmake --build --preset ${{ matrix.release_preset }} --target tessera --parallel 3
+      - name: Smoke-test and archive executable
+        if: matrix.release_preset != ''
+        shell: pwsh
+        env:
+          TARGET: ${{ matrix.release_target }}
+          PRESET: ${{ matrix.release_preset }}
+        run: |
+          $version = Select-String -Path CMakeLists.txt -Pattern '^\s*VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)\s*$' | Select-Object -First 1
+          if (-not $version) { throw 'Could not read the CMake project version.' }
+          $tag = 'v' + $version.Matches[0].Groups[1].Value
+          $base = "tessera-$tag-$env:TARGET"
+          $exe = if ($IsWindows) { 'tessera.exe' } else { 'tessera' }
+          $binary = Join-Path "build/$env:PRESET/bin" $exe
+          $output = 'exit' | & $binary
+          if ($LASTEXITCODE -ne 0 -or ($output -join "`n") -notmatch [regex]::Escape("Tessera " + $tag)) {
+            throw 'The packaged CLI did not start or reported the wrong version.'
+          }
+          New-Item -ItemType Directory -Path "stage/$base", dist | Out-Null
+          Copy-Item -Path $binary, 'LICENSE', 'NOTICE' -Destination "stage/$base"
+          if ($IsWindows) {
+            Compress-Archive -Path "stage/$base" -DestinationPath "dist/$base.zip"
+          } else {
+            tar -czf "dist/$base.tar.gz" -C stage "$base"
+            if ($LASTEXITCODE -ne 0) { throw 'Creating the archive failed.' }
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: matrix.release_preset != ''
+        with:
+          name: tessera-${{ matrix.release_target }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
 
   required:
     name: CI required

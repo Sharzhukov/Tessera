@@ -2,8 +2,9 @@
 
 Open a pull request against `main`. CI builds and runs CTest on Linux, macOS
 and Windows, with an additional Linux ASan/UBSan job. `CI required` fails if
-any matrix job fails. Check it before merging. CI also runs on pushes to main;
-you can run it manually from Actions.
+any matrix job fails. Each supported platform also builds and smoke-tests a release archive. Pull
+requests upload the archives to their Actions run for inspection, without
+publishing a release. CI also runs on pushes to main or manually from Actions.
 
 The current tests include CLI startup and exit, not mathematical evaluation.
 Add real lexer, parser, and evaluator cases as those features land.
@@ -11,11 +12,12 @@ Add real lexer, parser, and evaluator cases as those features land.
 ## Protect main
 
 Once Actions reports `CI required` on a PR, open **Settings → Rules → Rulesets**
-and target the `main` branch. Require a pull request and the `CI required`
-status check from GitHub Actions. Block force pushes and deletion. Set required
-approvals to zero while there is only one maintainer; increase it once another
-maintainer can review. Do not select only the individual matrix jobs. Review
-existing rules and avoid duplicating them.
+and edit the existing **Protect main** ruleset. Keep pull requests, thread
+resolution, linear history, and the restrictions on force pushes and deletion.
+Add the `CI required` status check from GitHub Actions. For a solo maintainer,
+keep required approvals at zero and turn off **Require approval of the most
+recent reviewable push**. Revisit these two settings when a second maintainer
+can review. Do not create a duplicate ruleset or select individual matrix jobs.
 
 ## Release
 
