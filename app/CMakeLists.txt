@@ -16,3 +16,4 @@ set_target_properties(tessera PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY_DEBUG   "${CMAKE_BINARY_DIR}/bin"
     RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin"
 )
+target_compile_definitions(tessera PRIVATE TESSERA_VERSION="${PROJECT_VERSION}")

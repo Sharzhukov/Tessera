@@ -1,0 +1,114 @@
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate release tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check that the tag matches CMake and belongs to main
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(awk '$1 == "VERSION" { print $2; exit }' CMakeLists.txt)
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ || "$TAG" != "v$version" ]]; then
+            echo "::error::Use a stable vMAJOR.MINOR.PATCH tag matching CMakeLists.txt."
+            exit 1
+          fi
+          git merge-base --is-ancestor HEAD origin/main
+
+  ci:
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    name: Package (${{ matrix.target }})
+    needs: ci
+    timeout-minutes: 20
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            preset: linux-release
+            target: linux-x86_64
+          - runner: macos-15
+            preset: macos-release
+            target: macos-universal
+          - runner: windows-2022
+            preset: windows-release
+            target: windows-x86_64
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-cpp
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }} -DTESSERA_BUILD_LEGACY=OFF
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} --target tessera --parallel 3
+      - name: Smoke-test and archive executable
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+          TARGET: ${{ matrix.target }}
+          PRESET: ${{ matrix.preset }}
+        run: |
+          $base = "tessera-$env:TAG-$env:TARGET"
+          $exe = if ($IsWindows) { 'tessera.exe' } else { 'tessera' }
+          $binary = Join-Path "build/$env:PRESET/bin" $exe
+          $output = 'exit' | & $binary
+          if ($LASTEXITCODE -ne 0 -or ($output -join "`n") -notmatch [regex]::Escape("Tessera " + $env:TAG)) {
+            throw 'The packaged CLI did not start or reported the wrong version.'
+          }
+          New-Item -ItemType Directory -Path "stage/$base", dist | Out-Null
+          Copy-Item $binary, LICENSE, NOTICE -Destination "stage/$base"
+          if ($IsWindows) {
+            Compress-Archive -Path "stage/$base" -DestinationPath "dist/$base.zip"
+          } else {
+            tar -czf "dist/$base.tar.gz" -C stage "$base"
+            if ($LASTEXITCODE -ne 0) { throw 'Creating the archive failed.' }
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: tessera-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish GitHub release
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: tessera-*
+          path: dist
+          merge-multiple: true
+      - name: Publish archives and checksums
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd dist
+          archives=("tessera-$TAG-linux-x86_64.tar.gz" "tessera-$TAG-macos-universal.tar.gz" "tessera-$TAG-windows-x86_64.zip")
+          sha256sum "${archives[@]}" > SHA256SUMS.txt
+          gh release create "$TAG" --verify-tag --generate-notes "${archives[@]}" SHA256SUMS.txt

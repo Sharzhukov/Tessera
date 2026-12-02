@@ -152,6 +152,7 @@ Run a specific test binary directly:
 
 - [Technical specification v0.1](docs/TZ-v0.1.md) — what the project does and why
 - [CMake cheatsheet](docs/CMake-Cheatsheet.md) — build commands reference
+- [CI and releases](docs/CI-CD.md) — pull request checks and tagged builds
 
 ---
 

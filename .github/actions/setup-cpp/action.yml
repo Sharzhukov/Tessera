@@ -1,0 +1,13 @@
+name: Setup C++
+description: Activate MSVC on Windows and check the CMake and Ninja toolchain.
+runs:
+  using: composite
+  steps:
+    - if: runner.os == 'Windows'
+      uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+      with:
+        arch: amd64
+    - shell: bash
+      run: |
+        cmake --version
+        ninja --version

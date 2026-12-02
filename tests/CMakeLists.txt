@@ -38,3 +38,11 @@ set_target_properties(tessera_core_tests PROPERTIES
 
 include(Catch)
 catch_discover_tests(tessera_core_tests)
+if(TARGET tessera)
+    add_test(NAME tessera.cli_starts_and_exits
+        COMMAND "${CMAKE_COMMAND}"
+            "-DTESSERA_CLI=$<TARGET_FILE:tessera>"
+            "-DTESSERA_VERSION=${PROJECT_VERSION}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli_smoke.cmake"
+    )
+endif()

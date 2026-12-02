@@ -98,10 +98,10 @@ if(TESSERA_BUILD_LIBRARY)
 
     if(TESSERA_BUILD_LEGACY)
         file(GLOB_RECURSE TESSERA_LEGACY_SOURCES CONFIGURE_DEPENDS
-            "${CMAKE_CURRENT_SOURCE_DIR}/src/legacy_*/*.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/legacy/*.cpp"
         )
         file(GLOB_RECURSE TESSERA_LEGACY_HEADERS CONFIGURE_DEPENDS
-            "${CMAKE_CURRENT_SOURCE_DIR}/include/tessera/legacy_*/*.hpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/include/tessera/legacy/*.hpp"
         )
         list(APPEND TESSERA_CORE_SOURCES ${TESSERA_LEGACY_SOURCES})
         list(APPEND TESSERA_CORE_HEADERS ${TESSERA_LEGACY_HEADERS})
