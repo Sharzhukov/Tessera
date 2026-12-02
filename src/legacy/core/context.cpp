@@ -18,7 +18,7 @@
 
 #include <tessera/legacy/core/context.hpp>
 
-namespace tessera {
+namespace tessera::legacy {
     namespace core {
         context::context() : m_variables{}, m_constants{}, m_lastResult{} {
             InitConstants();

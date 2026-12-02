@@ -19,7 +19,7 @@
 #pragma once
 #include <tessera/common/common.hpp>
 
-namespace tessera {
+namespace tessera::legacy {
     namespace core {
         class command
         {

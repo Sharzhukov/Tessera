@@ -20,7 +20,7 @@
 #include <string>
 
 int main() {
-    std::cout << "Tessera v0.1.0\n";
+    std::cout << "Tessera v" TESSERA_VERSION "\n";
     std::cout << "Type 'exit' or press Ctrl+D to quit.\n\n";
 
     std::string line;

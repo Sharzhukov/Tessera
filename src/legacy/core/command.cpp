@@ -18,7 +18,7 @@
 
 #include <tessera/legacy/core/command.hpp>
 
-namespace tessera {
+namespace tessera::legacy {
     namespace core {
         command::command() : m_commandName{}, m_commandDescription{} {}
 

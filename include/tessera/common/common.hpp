@@ -37,7 +37,6 @@ namespace tessera {
         namespace core {}
     }
     inline namespace legacy {
-        namespace common {}
         namespace components {}
         namespace core {}
     }

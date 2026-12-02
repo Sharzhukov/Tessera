@@ -22,8 +22,8 @@
 #include <tessera/legacy/core/parser.hpp>
 
 int main() {
-    tessera::core::lexer lex;
-    tessera::core::parser pars;
+    tessera::legacy::core::lexer lex;
+    tessera::legacy::core::parser pars;
 
     std::string commandReturn = "exit";
     while (true) {

@@ -22,7 +22,7 @@
 #include <tessera/legacy/core/lexer.hpp>
 #include <tessera/legacy/core/context.hpp>
 
-namespace tessera {
+namespace tessera::legacy {
     namespace core {
         class parser
         {

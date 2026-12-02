@@ -27,7 +27,7 @@ using ComAtomDataType = tessera::common::AtomDataType;
 using ComAtomMark = tessera::common::AtomMark;
 using ComAtomConstant = tessera::common::AtomConstant;
 
-namespace tessera {
+namespace tessera::legacy {
     namespace core {
 
         class Atom
@@ -39,11 +39,11 @@ namespace tessera {
             std::string m_atomValue;
         public:
             Atom();
-            Atom(ComAtomDataType& ComAtomDataType, ComAtomMark& ComAtomMark, unsigned int& atomPosition);
-            Atom(ComAtomDataType ComAtomDataType, ComAtomMark ComAtomMark, unsigned int atomPosition, std::string atomValue);
+            Atom(ComAtomDataType& atomType, ComAtomMark& atomMark, unsigned int& atomPosition);
+            Atom(ComAtomDataType atomType, ComAtomMark atomMark, unsigned int atomPosition, std::string atomValue);
 
-            void SetComAtomDataType(ComAtomDataType& ComAtomDataType);
-            void SetComAtomMark(ComAtomMark& ComAtomMark);
+            void SetComAtomDataType(ComAtomDataType& atomType);
+            void SetComAtomMark(ComAtomMark& atomMark);
             void SetAtomPosition(unsigned int& atomPosition);
             void SetAtomValue(std::string& atomValue);
 

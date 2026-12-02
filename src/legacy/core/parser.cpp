@@ -18,7 +18,7 @@
 
 #include <tessera/legacy/core/parser.hpp>
 
-namespace tessera {
+namespace tessera::legacy {
     namespace core {
 
         parser::parser() : m_tokensData{}, m_resultMath{} {}

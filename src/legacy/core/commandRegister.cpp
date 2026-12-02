@@ -18,7 +18,7 @@
 
 #include <tessera/legacy/core/commandRegister.hpp>
 
-namespace tessera {
+namespace tessera::legacy {
     namespace core {
         commandRegister::commandRegister() : m_commandList{} {
             RegisterCommand(command("help", "Show all Tessera commands"));
