@@ -9,3 +9,7 @@ endif()
 include("${CMAKE_CURRENT_LIST_DIR}/TesseraTargets.cmake")
 
 check_required_components(Tessera)
+# Preserve the old exported target name for existing consumers.
+if(NOT TARGET Tessera::TesseraCore AND TARGET Tessera::Core)
+    add_library(Tessera::TesseraCore ALIAS Tessera::Core)
+endif()

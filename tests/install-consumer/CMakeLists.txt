@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.25)
+project(TesseraInstallSmoke LANGUAGES CXX)
+
+find_package(Tessera CONFIG REQUIRED)
+if(NOT TARGET Tessera::TesseraCore)
+    message(FATAL_ERROR "The legacy exported target alias must remain available.")
+endif()
+add_executable(tessera_install_smoke main.cpp)
+target_link_libraries(tessera_install_smoke PRIVATE Tessera::Core)
+enable_testing()
+add_test(NAME tessera.installed_consumer COMMAND tessera_install_smoke)

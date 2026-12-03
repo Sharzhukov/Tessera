@@ -1,40 +1,55 @@
-# Build directories
-build/
-build-*/
-out/
-cmake-build-*/
-.cache/
+# Local AI tooling, editors and OS metadata
 .codex/
-
-# IDE
+.git-sha256-backup/
 .vscode/
 .idea/
+.vs/
+.DS_Store
+Thumbs.db
 *.user
 *.swp
 *.swo
 
-# macOS
-.DS_Store
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
 
-# Compiler artifacts
-*.o
-*.obj
-*.exe
-*.dylib
-*.so
-*.a
-*.lib
-compile_commands.json
+# Generated build, package and test output
+build/
+build-*/
+cmake-build-*/
+out/
+/dist/
+/stage/
+/verify/
+.cache/
+Testing/
+*.log
 
-# CMake
+# CMake and Ninja
 compile_commands.json
 CMakeCache.txt
 CMakeFiles/
 CMakeUserPresets.json
 CTestTestfile.cmake
+.ninja_deps
+.ninja_log
 
-# Sanitizer output
-*.log
-
-# Other path
-#docs/
+# Compiler, linker and debugger output
+*.o
+*.obj
+*.exe
+*.dll
+*.dylib
+*.so
+*.so.*
+*.a
+*.lib
+*.pdb
+*.ilk
+*.dSYM/
+*.gcda
+*.gcno
