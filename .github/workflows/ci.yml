@@ -11,7 +11,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.sha) || github.event.pull_request.number || github.ref }}
+  group: >-
+    ci-${{ github.workflow }}-${{
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' && format('main-{0}', github.sha)) ||
+      (github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number)) ||
+      github.ref }}
   cancel-in-progress: true
 
 jobs:
