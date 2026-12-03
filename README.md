@@ -7,12 +7,9 @@
 
 > **Math expression parser, evaluator and visualizer.**
 
-Tessera turns mathematical expressions from plain text into numbers, and (eventually) into pictures. Type `2 + 2 * 3` — get `8`. Type `sin(pi / 2)` — get `1`. Type `y = x^2` — see the curve.
+Tessera is a C++17 project for parsing and evaluating mathematical expressions, with function plotting planned for a later version.
 
-The project grows step by step: from a text-based console to a full visualizer with a GUI.
-
-**Status:** early development. See the [Roadmap](#-roadmap).
-
+**Status:** early development. The cross-platform CLI starts, accepts input, and exits, but the main executable does not yet evaluate expressions. The legacy sandbox is for experiments, not the public CLI. See the [roadmap](#-roadmap).
 ---
 
 ## ✨ Features
@@ -27,7 +24,7 @@ The project grows step by step: from a text-based console to a full visualizer w
 
 - 🚧 **Read math expressions** — turn text into a structured form
 - 🚧 **Compute results** — support for `+ - * / ^`, parentheses, and common functions
-- 🚧 **Interactive console** — type an expression, get an answer
+- 🚧 **Connect the console to the evaluator** — display a result or error
 - 🚧 **Error reporting** — clear messages when something is wrong
 
 ### Planned
@@ -46,22 +43,22 @@ The project grows step by step: from a text-based console to a full visualizer w
 | Tool | Minimum version |
 |---|---|
 | CMake | 3.25 |
-| C++ compiler | MSVC 2019+, Clang 12+, GCC 9+ |
-| Ninja | 1.11 *(recommended)* |
+| C++ compiler | C++17: Apple Clang on macOS, GCC on Linux, or MSVC on Windows (Visual Studio 2022 in CI) |
+| Ninja | Required by the presets |
 | Git | any |
 
 ---
 
 ## 🚀 Build
 
-The project uses **CMake presets** for reproducible builds on all platforms.
+Run these commands from the repository root. The first test build downloads Catch2 via Git.
 
 ### macOS
 
 ```bash
 cmake --preset macos-debug
 cmake --build --preset macos-debug
-ctest --preset macos-debug --output-on-failure
+ctest --preset macos-debug --no-tests=error
 ```
 
 ### Linux
@@ -69,7 +66,7 @@ ctest --preset macos-debug --output-on-failure
 ```bash
 cmake --preset linux-debug
 cmake --build --preset linux-debug
-ctest --preset linux-debug --output-on-failure
+ctest --preset linux-debug --no-tests=error
 ```
 
 ### Windows
@@ -79,7 +76,7 @@ Open **Developer PowerShell for VS** and run:
 ```powershell
 cmake --preset windows-debug
 cmake --build --preset windows-debug
-ctest --preset windows-debug -C Debug --output-on-failure
+ctest --preset windows-debug --no-tests=error
 ```
 
 ### All available presets
@@ -90,48 +87,29 @@ cmake --list-presets
 
 ---
 
-## ▶️ Usage
+## ▶️ Run the CLI
 
-```bash
-./build/macos-debug/bin/tessera
-```
+- macOS: `./build/macos-debug/bin/tessera`
+- Linux: `./build/linux-debug/bin/tessera`
+- Windows (PowerShell): `./build/windows-debug/bin/tessera.exe`
 
-```
+Current behavior:
+
+```text
 Tessera v0.1.0
 Type 'exit' or press Ctrl+D to quit.
 
 > 2 + 2 * 3
-= 8
-
-> sqrt(16)
-= 4
-
-> sin(pi / 2)
-= 1
-
-> 2 ^ 3 ^ 2
-= 512
-
-> 1 / 0
-Error: Division by zero
-
+= (not implemented yet)
 > exit
 Bye.
 ```
 
----
+The planned v0.1 evaluator will return `8` for `2 + 2 * 3`, `1` for `sin(pi / 2)`, and an error for `1 / 0`.
 
-## 🧪 Tests
+## 🧪 What CI checks
 
-```bash
-ctest --preset macos-debug --output-on-failure
-```
-
-Run a specific test binary directly:
-
-```bash
-./build/macos-debug/bin/tessera_core_tests
-```
+GitHub Actions builds on Linux, macOS, and Windows, runs CTest, and checks that the packaged CLI starts and exits. Linux also runs ASan and UBSan. The current tests do **not** check expression evaluation.
 
 ---
 
@@ -150,7 +128,8 @@ Run a specific test binary directly:
 
 ## 📚 Documentation
 
-- [Technical specification v0.1](docs/TZ-v0.1.md) — what the project does and why
+- [Technical specification v0.1](docs/TechSpecific%20-%20v0.1.md) — goals and scope
+- [Code specification v0.1](docs/Code-Spec-v0.1.md) — design of the expression engine
 - [CMake cheatsheet](docs/CMake-Cheatsheet.md) — build commands reference
 - [CI and releases](docs/CI-CD.md) — pull request checks and tagged builds
 
