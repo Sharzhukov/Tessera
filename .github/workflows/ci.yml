@@ -15,6 +15,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  hygiene:
+    name: Repository hygiene
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Reject tracked local or generated files
+        shell: bash
+        run: |
+          git ls-files -ci --exclude-standard > "$RUNNER_TEMP/tracked-ignored.txt"
+          if [[ -s "$RUNNER_TEMP/tracked-ignored.txt" ]]; then
+            echo "::error::Tracked files match .gitignore. Remove them from the Git index."
+            cat "$RUNNER_TEMP/tracked-ignored.txt"
+            exit 1
+          fi
+
   build:
     name: Build and test (${{ matrix.label }})
     runs-on: ${{ matrix.runner }}
@@ -61,7 +79,18 @@ jobs:
       - name: Build release
         if: matrix.release_preset != ''
         run: cmake --build --preset ${{ matrix.release_preset }} --target tessera --parallel 3
-      - name: Smoke-test and archive executable
+      - name: Test installed CMake package
+        if: matrix.release_preset != ''
+        shell: bash
+        env:
+          PRESET: ${{ matrix.release_preset }}
+        run: |
+          cmake --install "build/$PRESET" --config Release --prefix "$PWD/stage/sdk"
+          cmake -S tests/install-consumer -B "build/install-smoke" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$PWD/stage/sdk"
+          cmake --build "build/install-smoke" --parallel 3
+          ctest --test-dir "build/install-smoke" --output-on-failure --no-tests=error
+      - name: Archive and smoke-test the extracted executable
         if: matrix.release_preset != ''
         shell: pwsh
         env:
@@ -74,18 +103,27 @@ jobs:
           $base = "tessera-$tag-$env:TARGET"
           $exe = if ($IsWindows) { 'tessera.exe' } else { 'tessera' }
           $binary = Join-Path "build/$env:PRESET/bin" $exe
-          $output = 'exit' | & $binary
-          if ($LASTEXITCODE -ne 0 -or ($output -join "`n") -notmatch [regex]::Escape("Tessera " + $tag)) {
-            throw 'The packaged CLI did not start or reported the wrong version.'
-          }
-          New-Item -ItemType Directory -Path "stage/$base", dist | Out-Null
+          New-Item -ItemType Directory -Path "stage/$base", dist, verify | Out-Null
           Copy-Item -Path $binary, 'LICENSE', 'NOTICE' -Destination "stage/$base"
           if ($IsWindows) {
-            Compress-Archive -Path "stage/$base" -DestinationPath "dist/$base.zip"
+            $archive = "$base.zip"
+            Compress-Archive -Path "stage/$base" -DestinationPath "dist/$archive"
+            Expand-Archive -Path "dist/$archive" -DestinationPath verify
           } else {
-            tar -czf "dist/$base.tar.gz" -C stage "$base"
+            $archive = "$base.tar.gz"
+            tar -czf "dist/$archive" -C stage "$base"
             if ($LASTEXITCODE -ne 0) { throw 'Creating the archive failed.' }
+            tar -xzf "dist/$archive" -C verify
+            if ($LASTEXITCODE -ne 0) { throw 'Extracting the archive failed.' }
           }
+          $verified = Join-Path "verify/$base" $exe
+          $output = 'exit' | & $verified
+          $expected = [regex]::Escape("Tessera " + $tag)
+          if ($LASTEXITCODE -ne 0 -or ($output -join "`n") -notmatch $expected -or ($output -join "`n") -notmatch 'Bye\.') {
+            throw 'The extracted CLI did not start, exit, or report its release version.'
+          }
+          $digest = (Get-FileHash -Path "dist/$archive" -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText((Join-Path $PWD "dist/$archive.sha256"), "$digest  $archive`n", [Text.Encoding]::ASCII)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: matrix.release_preset != ''
         with:
@@ -97,11 +135,12 @@ jobs:
   required:
     name: CI required
     if: always()
-    needs: build
+    needs: [hygiene, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Require every matrix job to pass
+      - name: Require repository hygiene and every matrix job to pass
         env:
+          HYGIENE_RESULT: ${{ needs.hygiene.result }}
           MATRIX_RESULT: ${{ needs.build.result }}
-        run: test "$MATRIX_RESULT" = success
+        run: test "$HYGIENE_RESULT" = success && test "$MATRIX_RESULT" = success

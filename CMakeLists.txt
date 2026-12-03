@@ -116,6 +116,7 @@ if(TESSERA_BUILD_LIBRARY)
 
     add_library(TesseraCore ${TESSERA_CORE_SOURCES} ${TESSERA_CORE_HEADERS})
     add_library(Tessera::Core ALIAS TesseraCore)
+    set_target_properties(TesseraCore PROPERTIES EXPORT_NAME Core)
 
     # Windows: export all symbols for shared library builds
     if(BUILD_SHARED_LIBS AND WIN32)

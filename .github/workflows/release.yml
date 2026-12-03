@@ -54,5 +54,8 @@ jobs:
         run: |
           cd dist
           archives=("tessera-$TAG-linux-x86_64.tar.gz" "tessera-$TAG-macos-universal.tar.gz" "tessera-$TAG-windows-x86_64.zip")
+          for archive in "${archives[@]}"; do
+            sha256sum --check "$archive.sha256"
+          done
           sha256sum "${archives[@]}" > SHA256SUMS.txt
           gh release create "$TAG" --verify-tag --generate-notes "${archives[@]}" SHA256SUMS.txt

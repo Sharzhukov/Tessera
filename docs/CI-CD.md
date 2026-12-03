@@ -1,13 +1,23 @@
 # CI and releases
 
-Open a pull request against `main`. CI builds and runs CTest on Linux, macOS
-and Windows, with an additional Linux ASan/UBSan job. `CI required` fails if
-any matrix job fails. Each supported platform also builds and smoke-tests a release archive. Pull
-requests upload the archives to their Actions run for inspection, without
-publishing a release. CI also runs on pushes to main or manually from Actions.
+CI builds and runs CTest on Linux, macOS, and Windows for pull requests and
+pushes to `main`. It can also be started manually in GitHub Actions. Linux has
+additional ASan/UBSan coverage. The aggregate `CI required` check fails if
+any platform or repository hygiene check fails.
 
-The current tests include CLI startup and exit, not mathematical evaluation.
-Add real lexer, parser, and evaluator cases as those features land.
+Open the workflow run's **Artifacts** section to download the platform archive
+and its SHA-256 checksum. The build reopens each archive and starts the extracted
+executable, and verifies that a separate CMake project can find and use the
+installed `Tessera::Core` target. These checks do not publish a release or
+assert that the math evaluator already exists.
+
+The CLI tests cover startup, EOF, blank input, and stopping at `exit`. Add
+tests around the current lexer, parser, and evaluator when those features land.
+The legacy context also has regression tests for variables and constants.
+
+The hygiene check rejects files already tracked despite matching `.gitignore`,
+including local `.codex/` folders and build output. Ignoring a file does not
+remove it from Git's index or history.
 
 ## Protect main
 

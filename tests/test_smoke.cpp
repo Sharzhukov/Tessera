@@ -16,8 +16,21 @@
 //  You should have received a copy of the GNU General Public License
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <tessera/legacy/core/context.hpp>
 
-TEST_CASE("sanity: arithmetic works") {
-    REQUIRE(2 + 2 == 4);
+TEST_CASE("legacy context can read and overwrite variables") {
+    tessera::legacy::core::context context;
+    REQUIRE(context.GetVariable("missing") == 0.0);
+    context.SetVariable("x", 2.5);
+    REQUIRE(context.GetVariable("x") == 2.5);
+    context.SetVariable("x", -3.0);
+    REQUIRE(context.GetVariable("x") == -3.0);
+}
+
+TEST_CASE("legacy context starts with mathematical constants") {
+    const tessera::legacy::core::context context;
+    REQUIRE(context.m_constants.at(tessera::common::AtomConstant::e_pi) == Catch::Approx(3.141592653589793));
+    REQUIRE(context.m_constants.at(tessera::common::AtomConstant::e_euler) == Catch::Approx(2.718281828459045));
 }
