@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.workflow }}-${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.sha) || github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,6 +32,8 @@ jobs:
             cat "$RUNNER_TEMP/tracked-ignored.txt"
             exit 1
           fi
+      - name: Test prerelease publisher without network access
+        run: python3 -B -m unittest discover -s tests -p test_publish_prerelease.py
 
   build:
     name: Build and test (${{ matrix.label }})
