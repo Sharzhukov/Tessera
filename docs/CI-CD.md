@@ -8,8 +8,8 @@ any platform or repository hygiene check fails.
 Open the workflow run's **Artifacts** section to download the platform archive
 and its SHA-256 checksum. The build reopens each archive and starts the extracted
 executable, and verifies that a separate CMake project can find and use the
-installed `Tessera::Core` target. These checks do not publish a release or
-assert that the math evaluator already exists.
+installed `Tessera::Core` target. These checks do not by themselves publish a
+release or assert that the math evaluator already exists.
 
 The CLI tests cover startup, EOF, blank input, and stopping at `exit`. Add
 tests around the current lexer, parser, and evaluator when those features land.
@@ -29,7 +29,25 @@ keep required approvals at zero and turn off **Require approval of the most
 recent reviewable push**. Revisit these two settings when a second maintainer
 can review. Do not create a duplicate ruleset or select individual matrix jobs.
 
-## Release
+## Automatic prereleases from main
+
+A successful CI run triggered by a push to `main` launches a separate
+**Prerelease** workflow. It publishes one editable GitHub prerelease with the
+tag `build-<full-commit-SHA>` pointing to the tested commit. There is no manual
+tag step for prereleases, and they are never marked **Latest**. Pull requests,
+manual CI runs and stable tag builds do not trigger this workflow.
+
+The publisher uses the archives and SHA-256 sidecars from that exact CI run.
+It verifies all three archives, uploads them and `SHA256SUMS.txt` to a draft,
+then verifies GitHub's uploaded asset digests before making it public. A retry
+will reuse matching draft assets; it will never overwrite a release, its title
+or notes, or its assets. If an earlier draft contains mismatched files, inspect
+the draft instead of expecting an automatic replacement. Archive names retain
+the CMake project version; the GitHub prerelease tag identifies the exact build.
+
+These are unsigned development snapshots, not finished stable releases.
+
+## Stable release by version tag
 
 Update the version in the root `CMakeLists.txt` via a PR. After merging and
 checking CI, tag a commit on `main` and push the tag. For example, if the
