@@ -17,7 +17,9 @@
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 #include <cstdlib>
-#include <tessera/common/common.hpp>
+#include <cstdlib>
+#include <iostream>
+#include <string>
 #include <tessera/legacy/core/lexer.hpp>
 #include <tessera/legacy/core/parser.hpp>
 

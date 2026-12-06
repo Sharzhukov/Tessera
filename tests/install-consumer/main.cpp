@@ -1,6 +1,6 @@
 #include <tessera/current/core/lexer.hpp>
 
 int main() {
-    const auto token = tessera::common::AtomDataType::e_unknown;
-    return token == tessera::common::AtomDataType::e_unknown ? 0 : 1;
+    const tessera::common::Token token;
+    return token.kind == tessera::common::TokenKind::Invalid ? 0 : 1;
 }
