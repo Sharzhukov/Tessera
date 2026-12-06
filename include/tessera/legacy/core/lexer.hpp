@@ -20,8 +20,8 @@
 #include <array>
 #include <vector>
 #include <map>
-#include <tessera/common/common.hpp>
-#include <tessera/common/AtomData.hpp>
+#include <tessera/legacy/common/common.hpp>
+#include <tessera/legacy/common/AtomData.hpp>
 
 using ComAtomDataType = tessera::common::AtomDataType;
 using ComAtomMark = tessera::common::AtomMark;

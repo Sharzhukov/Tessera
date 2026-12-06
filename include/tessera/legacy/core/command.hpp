@@ -17,7 +17,7 @@
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
-#include <tessera/common/common.hpp>
+#include <tessera/legacy/common/common.hpp>
 
 namespace tessera::legacy {
     namespace core {
