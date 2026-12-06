@@ -1,4 +1,4 @@
-//  common.hpp (Tessera)
+//  AtomData.cpp (Tessera)
 //  Tessera — Math expression parser, evaluator and visualizer.
 //
 //  Copyright (C) 2026 Alexander Sharzhukov
@@ -16,28 +16,4 @@
 //  You should have received a copy of the GNU General Public License
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-#pragma once
-#include <iostream>
-#include <cmath>
-#include <utility>
-#include <algorithm>
-#include <memory>
-#include <fstream>
-#include <iomanip>
-#include <string>
-#include <vector>
-#include <map>
-#include <cctype>
-#include <stdexcept>
-
-namespace tessera {
-    namespace current {
-        namespace common {}
-        namespace components {}
-        namespace core {}
-    }
-    inline namespace legacy {
-        namespace components {}
-        namespace core {}
-    }
-}
+#include <tessera/legacy/common/AtomData.hpp>

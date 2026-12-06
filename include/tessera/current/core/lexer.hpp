@@ -20,5 +20,4 @@
 #include <array>
 #include <vector>
 #include <map>
-#include <tessera/common/common.hpp>
-#include <tessera/common/AtomData.hpp>
+#include <common/AtomData.hpp>

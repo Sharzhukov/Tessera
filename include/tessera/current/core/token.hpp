@@ -17,6 +17,4 @@
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
-#include <tessera/common/common.hpp>
-#include <tessera/common/AtomData.hpp>
 #include <tessera/current/core/lexer.hpp>
