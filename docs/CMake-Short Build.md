@@ -40,3 +40,21 @@ cmake --build --preset macos-debug --target tessera
 Дальше: [шпаргалка CMake](CMake-Cheatsheet.md) · [CI и релизы](CI-CD.md) · [спецификация v0.1](TechSpecific%20-%20v0.1.md).
 
 Полный справочник по библиотеке: [FTXUI 6.1.9](ftxui/README.md).
+
+## Мини-демо legacy sandbox с FTXUI
+
+Debug-пресеты также собирают `tessera_sandbox_tui`, если включены sandbox,
+ядро, legacy и FTXUI. В отличие от основного `tessera_tui`, это демо уже
+вычисляет выражения через старый парсер, показывает токены и результат.
+Например, на macOS:
+
+```bash
+cmake --preset macos-debug
+cmake --build --preset macos-debug --target tessera_sandbox_tui
+./build/macos-debug/bin/tessera_sandbox_tui
+```
+
+Попробуй `(2 + 3) * 4`, нажми **Enter** и посмотри результат и токены.
+**Esc** закрывает демо. Поддерживаются числа, скобки и бинарные
+`+ - * / ^`. Обычный `tessera_sandbox` и новый парсер не изменились.
+На Linux подставь `linux-debug`, на Windows — `windows-debug` и расширение `.exe`.
