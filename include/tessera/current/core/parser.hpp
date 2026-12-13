@@ -17,12 +17,45 @@
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
+#include <cctype>
+#include <cstddef>
+#include <string>
 #include <tessera/current/core/lexer.hpp>
 #include <tessera/current/core/context.hpp>
+#include <utility>
 
 class Parser {
 private:
+    std::string m_userDataInput;
+
+    size_t isPunct(char ch) {
+        std::string punctChars = "\"#$&';?@\\_`|~";
+        return (punctChars.find(ch) != std::string::npos);
+    }
+    size_t isPunct(std::string str) {
+        std::string punctChars = "\"#$&';?@\\_`|~";
+        return ((punctChars.find(str) != std::string::npos)) ? (true) : (false);
+    }
+    size_t isMath(char ch) {
+        std::string mathСhars = "+-*/=%^<>()[]{}!";
+        return (mathСhars.find(ch) != std::string::npos);
+    }
+
+
+
+    bool searchDouble() {
+        if (isPunct(m_userDataInput)) return true;
+        else {
+            int i = 0;
+
+            isMath(char ch)
+        }
+    }
 
 public:
+    bool userDataInput(std::string userData) {
 
+        std::isspace(userData[0]);
+        return true;
+    }
 };
