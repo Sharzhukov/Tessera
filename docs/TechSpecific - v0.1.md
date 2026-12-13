@@ -1,5 +1,13 @@
 # Tessera — Technical Specification v0.1
 
+This is the **target behavior** for v0.1, not a list of working features.
+Today `tessera` reads a line and prints a placeholder; `tessera_tui` accepts
+input in an interactive terminal and acknowledges it. Neither computes the
+result. The current lexer and parser are being rebuilt.
+
+Start with the [build guide](CMake-Short%20Build.md) to run either interface,
+or use the [code specification](Code-Spec-v0.1.md) to work on the engine.
+
 ## 1. Project goal
 
 Build a program that:
@@ -8,7 +16,10 @@ Build a program that:
 - reads it, computes the result,
 - reports syntax and semantic errors in a clear way.
 
-The first version is a **console REPL**. Graphics (function plotting, matrices, physics) will come in later versions.
+The first version targets a line-based **console REPL**. FTXUI is an optional
+second front end in the terminal, not a desktop window. Both should eventually
+use the same engine. A desktop GUI, plotting, matrices, and physics are outside
+this scope.
 
 **Name:** Tessera.
 **Style:** C++17, cross-platform (macOS / Linux / Windows).
@@ -19,7 +30,7 @@ The first version is a **console REPL**. Graphics (function plotting, matrices, 
 
 The program starts, prints a `> ` prompt, reads a line, prints the result or an error, and shows the prompt again. The loop continues until the user exits.
 
-**Sample session:**
+**Target session (not the current output):**
 
 ```
 Tessera v0.1.0
@@ -44,7 +55,7 @@ Type 'exit' or press Ctrl+D to quit.
 Error: Division by zero
 
 > 2 +
-Error: Unexpected end of input
+Error: Unexpected end of input at position 3
 
 > exit
 Bye.
@@ -118,8 +129,11 @@ The minimum set to recognize:
 
 - its category,
 - the original text,
-- its position in the source string (for error messages),
-- if it is a number — its numeric value.
+- its zero-based position in the original input, for error messages.
+
+The current `Token` stores the literal text, not a separate numeric value.
+Convert the text when creating a numeric AST node unless the token
+representation is deliberately extended later.
 
 ### 4.3. Behavior requirements
 
@@ -189,11 +203,12 @@ args        →  expression ("," expression)*
 
 ### 5.6. Error handling
 
-**Must throw an exception** with a message that includes the **position** in the source string:
+Report syntax errors with a **zero-based position** in the original input.
+For unexpected EOF, use the input length:
 
 - `Unexpected token at position N: '<lexeme>'`
 - `Expected ')' at position N`
-- `Unexpected end of input`
+- `Unexpected end of input at position N`
 
 **Situations that must be errors:**
 
@@ -203,7 +218,8 @@ args        →  expression ("," expression)*
 - `2 @ 2` — unrecognized character
 - (empty string) — no expression
 - `sin(` — no argument and no closing parenthesis
-- `sin(1, 2, 3)` — too many arguments (optional: only if you want to check it during parsing; otherwise — during evaluation)
+The parser checks call syntax. The evaluator checks the function name and
+argument count, so `sin(1, 2, 3)` can parse as a call and then fail evaluation.
 
 ---
 
@@ -240,6 +256,7 @@ Minimum set for v0.1:
 
 **Requirements:**
 
+- Trigonometric functions take angles in radians.
 - Unknown function → exception `Unknown function: <name>`.
 - Wrong number of arguments → exception `<name> expects N argument(s)`.
 
@@ -262,7 +279,7 @@ Minimum set for v0.1:
 - parentheses and comma;
 - an identifier;
 - a full expression (several unit categories);
-- spaces are ignored;
+- spaces, tabs and line breaks between tokens are ignored;
 - an unrecognized character → a unit of category "unrecognized";
 - "end of input" is appended at the end;
 - the position of a unit in the source string is correct.
@@ -284,28 +301,32 @@ Minimum set for v0.1:
 
 ### 7.3. Tools
 
-- Framework — **Catch2 v3** (already wired through `FetchContent` in `tests/CMakeLists.txt`).
+- The existing **Catch2 v3** tests cover the legacy context. They run only
+  with legacy and the core library enabled.
+- CTest also checks CLI startup and exit, and TUI `--help`. These smoke tests
+  do not cover calculation. The scenarios above are still to be implemented
+  for the current engine.
 - Tests are run through `ctest`.
 - Recommended: write tests **as you go** — first failing, then green (**TDD**).
 
 ### 7.4. Coverage targets
 
-Minimum — **80 %** for Layers 1 and 2. Layer 3 — **90 %** (its coverage is easier to reach).
+Goals for the new engine: **80%** for the lexer/parser and **90%** for the evaluator. CI does not currently enforce coverage.
 
 ---
 
 ## 8. What is NOT in v0.1
 
-Explicitly **not** implemented now:
+Out of scope for the v0.1 engine:
 
-- graphics, windows, visualization;
+- a desktop GUI, function plotting and other visualizations (FTXUI is terminal-only);
 - matrices, vectors, complex numbers;
 - physics formulas;
 - scientific notation `1e5`;
 - hex `0x1F`;
 - factorial `!`, modulo `%`, bitwise operators;
 - comparison operators `<`, `>`, `==`, `!=`;
-- variables **in the parser** (only through the `set_variable` API);
+- assignments inside expressions; variable values come from the evaluator's context;
 - command history;
 - multi-line input;
 - user-defined functions;
@@ -338,7 +359,7 @@ You are free to choose your own names. For reference, common terms in the C++ co
 A version is considered done when:
 
 - [ ] All mandatory tests are green (`ctest --preset macos-debug`).
-- [ ] Coverage ≥ 80 % for Layers 1–3 (measured with `llvm-cov` / `lcov`).
+- [ ] Coverage measured and compared with the §7.4 goals.
 - [ ] The REPL handles `2+2*3`, `sqrt(16)`, `sin(pi/2)`, `2^3^2`.
 - [ ] The REPL does not crash on bad input.
 - [ ] Build is clean on `linux-debug-strict` (no warnings).
@@ -349,27 +370,12 @@ A version is considered done when:
 
 ---
 
-## 11. How to work with the mentor
+## 11. Implementation order
 
-Rules:
+1. Lex one token category at a time and test its text and source position.
+2. Build the parser from a single number up to operators, parentheses and calls.
+3. Evaluate the tree and test variables, functions and failures independently.
+4. Connect the engine to the CLI, then reuse it in the FTXUI front end.
 
-- **You do not ask for code.** You write it yourself.
-- **You send attempts** — with the question "I don't understand why the test fails with X".
-- **You ask about concepts**, not ready-made solutions.
-- **The mentor reviews, explains, guides** — but does not write on your behalf.
-- **If stuck** — send your attempt and a precise question. The mentor gives a hint.
-
----
-
-## 12. Order of work
-
-1. Read this spec **twice**.
-2. Open `tests/` — empty at first, add tests **yourself**. Section 7 lists what to cover.
-3. Start with **Layer 1**. One test → implementation → green → next.
-4. **Do not write everything at once.** One function at a time.
-5. Only when all Layer 1 tests are green — move to Layer 2.
-6. Only when all Layer 2 tests are green — move to Layer 3.
-7. Only when all three layers are green — write the REPL.
-8. Commit **every day**, even if it is a single test.
-
-**Go. You write. The mentor stands by.**
+See [CI and releases](CI-CD.md) before tagging a stable version. A development
+prerelease can exist before these goals are finished.

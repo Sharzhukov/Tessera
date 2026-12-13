@@ -1,91 +1,40 @@
-# Сборка и компиляция Tessera
+# Быстрый старт: сборка Tessera
 
-Проект использует систему сборки **CMake (версия 3.25 или выше)** и требует компилятор с поддержкой стандарта **C++17**.
+Запускай команды из корня репозитория. Нужны **CMake 3.25+**, **Ninja**, **Git** и компилятор с поддержкой **C++17**. При первой конфигурации Debug CMake скачивает Catch2 3.5.2 и FTXUI 6.1.9 из GitHub.
 
-## 1. Инструкции по платформам
+| Платформа | Что установить | Debug-пресет |
+|---|---|---|
+| macOS | Xcode Command Line Tools (`xcode-select --install`), CMake и Ninja (например, `brew install cmake ninja`) | `macos-debug` |
+| Linux | GCC или Clang, CMake, Ninja, Git | `linux-debug` |
+| Windows | Visual Studio 2022 или Build Tools с компонентом «Разработка классических приложений на C++», CMake, Ninja, Git. Запусти **Developer PowerShell for VS** с окружением x64. | `windows-debug` |
 
-### macOS (AppleClang)
-Убедитесь, что установлены инструменты командной строки Xcode (`xcode-select --install`) и CMake (`brew install cmake`).
+## Сборка и тесты
 
-```bash
-# 1. Конфигурация (Debug-сборка по умолчанию)
-cmake -B build
-
-# 2. Компиляция (использует все ядра процессора)
-cmake --build build -j $(sysctl -n hw.ncpu)
-
-# 3. Запуск тестов (если включен TESSERA_BUILD_TESTS)
-ctest --test-dir build --output-on-failure
-```
-
-### Linux (GCC / Clang)
-Убедитесь, что установлены `build-essential` (или `clang`), `cmake` и `ninja-build` (опционально, для ускорения сборки).
+Пример для macOS. На Linux или Windows замени имя пресета во **всех трёх** командах на своё:
 
 ```bash
-# 1. Конфигурация (для максимальной скорости рекомендуется генератор Ninja)
-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-
-# 2. Компиляция
-cmake --build build -j $(nproc)
-
-# 3. Запуск тестов
-ctest --test-dir build --output-on-failure
+cmake --preset macos-debug
+cmake --build --preset macos-debug
+ctest --preset macos-debug --no-tests=error
 ```
 
-### Windows (MSVC / Visual Studio)
-Запускайте команды из **Developer Command Prompt for VS** или обычного терминала, если `cmake` и компилятор добавлены в `PATH`.
+## Запуск
 
-```powershell
-# 1. Конфигурация (генератор Visual Studio является многоконфигурационным)
-cmake -B build
+| Платформа | Обычная консоль | Терминальный интерфейс FTXUI |
+|---|---|---|
+| macOS | `./build/macos-debug/bin/tessera` | `./build/macos-debug/bin/tessera_tui` |
+| Linux | `./build/linux-debug/bin/tessera` | `./build/linux-debug/bin/tessera_tui` |
+| Windows (PowerShell) | `./build/windows-debug/bin/tessera.exe` | `./build/windows-debug/bin/tessera_tui.exe` |
 
-# 2. Компиляция (тип сборки указывается на этапе компиляции через --config)
-cmake --build build --config Release -j %NUMBER_OF_PROCESSORS%
+В обычной консоли введи `exit` для выхода. В FTXUI вводи выражение в интерактивном терминале: **Enter** отправляет строку, **Esc** закрывает интерфейс. Пока **ни один интерфейс не вычисляет выражения**. FTXUI подтверждает ввод, а CLI выводит `= (not implemented yet)`.
 
-# 3. Запуск тестов
-ctest --test-dir build -C Release --output-on-failure
-```
-*(Примечание: на Windows в режиме Debug санитайзеры `TESSERA_ENABLE_SANITIZERS` поддерживают только AddressSanitizer `/fsanitize=address`).*
-
----
-
-## 2. Доступные опции (флаги CMake)
-
-Флаги передаются на этапе конфигурации через `-D<ИМЯ_ФЛАГА>=<ЗНАЧЕНИЕ>` (например: `cmake -B build -DTESSERA_BUILD_LEGACY=OFF`).
-
-| Флаг CMake | По умолчанию | Описание |
-| :--- | :---: | :--- |
-| `CMAKE_BUILD_TYPE` | `Debug` | Тип сборки (`Debug`, `Release`, `RelWithDebInfo`, `MinSizeRel`). Игнорируется многоконфигурационными генераторами (Visual Studio, Xcode). |
-| `TESSERA_BUILD_LIBRARY` | `ON` | Собирать основную библиотеку `TesseraCore`. |
-| `TESSERA_BUILD_APP` | `ON` | Собирать основное консольное приложение (`app/`). |
-| `TESSERA_BUILD_SANDBOX` | `ON` | Собирать песочницу для экспериментов (`sandbox/`). |
-| `TESSERA_BUILD_TESTS` | `ON` | Собирать модульные тесты (`tests/`). |
-| `TESSERA_BUILD_LEGACY` | `ON` | Включать устаревшие версии API (`legacy_v1` и т.д.) в сборку библиотеки. |
-| `TESSERA_WARNINGS_AS_ERRORS` | `OFF` | Трактовать все предупреждения компилятора как ошибки (`-Werror` / `/WX`). Рекомендуется включать в CI. |
-| `TESSERA_ENABLE_SANITIZERS` | `OFF` | Включить AddressSanitizer и UndefinedBehaviorSanitizer для отлова утечек памяти и UB. |
-| `BUILD_SHARED_LIBS` | `OFF` | Собирать динамическую библиотеку (`.dylib` / `.so` / `.dll`) вместо статической (`.a` / `.lib`). |
-
----
-
-## 3. Цели сборки (Targets)
-
-Вы можете собирать не весь проект целиком, а только нужную цель с помощью флага `--target`:
+Чтобы собрать только обычную консоль без загрузки FTXUI и Catch2, отключи TUI и тесты. Например, на macOS:
 
 ```bash
-cmake --build build --target <ИМЯ_ТАРГЕТА>
+cmake --preset macos-debug -DTESSERA_BUILD_TUI=OFF -DTESSERA_BUILD_TESTS=OFF
+cmake --build --preset macos-debug --target tessera
 ```
 
-* **`TesseraCore`** (алиас **`Tessera::Core`**) — ядро парсера и вычислителя (статическая или динамическая библиотека).
-* **`copy_compile_commands`** — служебный таргет, автоматически копирующий `compile_commands.json` из папки сборки в корень проекта для работы автодополнения и анализаторов (`clangd`, IntelliSense).
-* *Таргеты из поддиректорий* (имена зависят от ваших файлов в `app/CMakeLists.txt`, `sandbox/CMakeLists.txt` и `tests/CMakeLists.txt`).
+Чтобы вернуть исходные настройки этого пресета, выполни `cmake --preset macos-debug --fresh` и собери заново.
 
----
-
-## 4. Установка в систему (Install)
-
-Если вы хотите установить библиотеку и заголовочные файлы для использования в других проектах через `find_package(Tessera REQUIRED)`:
-
-```bash
-# Установка в стандартный системный путь (может потребоваться sudo) или в локальную папку через --prefix
-cmake --install build --prefix ./install
-```
+Дальше: [шпаргалка CMake](CMake-Cheatsheet.md) · [CI и релизы](CI-CD.md) · [спецификация v0.1](TechSpecific%20-%20v0.1.md).

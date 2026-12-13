@@ -1,12 +1,9 @@
 # Tessera — Code Specification v0.1
 
-> This document describes **how** to implement Tessera v0.1.
-> It is a companion to `TZ-v0.1.md`, which describes **what** the program does.
->
-> The reader is assumed to be the author of the code. No code snippets are
-> provided here on purpose — the implementation is the reader's own work.
-
----
+This is a design guide for the **new** expression engine, not a stable API
+reference. See the [technical specification](TechSpecific%20-%20v0.1.md) for
+target behavior and the [build guide](CMake-Short%20Build.md) for what runs
+today. The implementation is intentionally left to the project author.
 
 ## 1. Purpose
 
@@ -24,62 +21,34 @@ the result. This spec covers:
 
 ## 2. Big picture
 
-The program is split into **three layers** plus an **application**.
+The intended boundary is:
 
-```
-        ┌───────────────────────┐
-        │   Application (REPL)  │
-        └───────────┬───────────┘
-                    │ uses
-        ┌───────────┼───────────┬───────────────┐
-        │           │           │               │
-        ▼           ▼           ▼               │
-   ┌────────┐  ┌────────┐  ┌──────────┐         │
-   │Layer 1 │→ │Layer 2 │→ │ Layer 3  │         │
-   └────────┘  └────────┘  └──────────┘         │
-   text→units  units→tree  tree→number          │
+```text
+CLI / FTXUI → engine entry point
+                 │
+                 └─ source text → lexer → tokens → parser → AST → evaluator → number
+                                                                   ↑
+                                                           variables/constants
 ```
 
-Rules:
+The lexer finds tokens, the parser decides their structure, and the evaluator
+computes the result. Neither front end owns parser or evaluator logic. A
+front end should call the same engine entry point and render the returned
+result or error.
 
-- Each layer is a **separate module** (its own header + source).
-- Layers are **independent**: Layer 2 does not know about Layer 1's internals,
-  Layer 3 does not know about Layer 2's internals.
-- Only the public interface crosses layer boundaries.
-- The application wires them together.
+## 3. Repository layout and current state
 
----
+| Location | Role today |
+|---|---|
+| [`include/common/AtomData.hpp`](../include/common/AtomData.hpp) | Defines the shared `tessera::common::Token` and `TokenKind`. |
+| [`include/tessera/current/core/`](../include/tessera/current/core/) and [`src/current/core/`](../src/current/core/) | Current engine work. The lexer does not yet emit a token stream; `Parser::userDataInput` is a stub, not an input validator. No working AST or evaluator is exposed to the apps. |
+| [`include/tessera/legacy/`](../include/tessera/legacy/) and [`src/legacy/`](../src/legacy/) | Separate legacy implementation exercised by the sandbox and legacy context tests. |
+| [`app/main.cpp`](../app/main.cpp) | Line-based CLI, currently prints a placeholder. |
+| [`app/tui/main.cpp`](../app/tui/main.cpp) | Optional FTXUI input screen, currently acknowledges the line without evaluating it. |
 
-## 3. Suggested file organization
-
-Names are up to you. A reasonable layout:
-
-```
-include/tessera/
-    <unit_type>.hpp        # atomic-unit type and its category
-    <layer1>.hpp           # text → list of atomic units
-    <tree_node>.hpp        # tree node types
-    <layer2>.hpp           # list of units → tree
-    <layer3>.hpp           # tree + variables → number
-
-src/
-    <layer1>.cpp
-    <layer2>.cpp
-    <layer3>.cpp
-
-app/
-    main.cpp               # REPL
-
-tests/
-    test_<layer1>.cpp
-    test_<layer2>.cpp
-    test_<layer3>.cpp
-```
-
-Note: the CMake build uses `GLOB_RECURSE` — you do not need to edit any
-`CMakeLists.txt` when adding new `.cpp` files in `src/` or `tests/`.
-
----
+Treat the interfaces below as design options, not as classes or methods that
+already exist. Add new engine sources under `src/current/`; add new test files
+explicitly to [`tests/CMakeLists.txt`](../tests/CMakeLists.txt).
 
 ## 4. Layer 1 — text to atomic units
 
@@ -102,14 +71,15 @@ The exact shape is your choice. Options:
 
 ### 4.3. Contents of a unit
 
-At minimum:
+In the current `tessera::common::Token`:
 
-- **category** — one of an enumeration,
-- **text** — the original substring,
-- **position** — index in the source string (0-based),
-- **value** — numeric value, if the category is "number".
+- `m_tokenKind` holds the category.
+- `m_tokenData` holds the source text.
+- `m_tokenPosition` holds the position; the lexer should fill it as a
+  zero-based offset into the input.
 
-If category is not a number, `value` is unused (0 or unspecified).
+There is no numeric field. Keep the literal text in a number token; the
+parser can convert it to a `double` when creating a Number node.
 
 ### 4.4. Categories
 
@@ -143,7 +113,8 @@ At each step:
    corresponding unit.
 5. Otherwise — emit an "invalid" unit for that one character.
 
-At the end, append an "end of input" unit.
+Recognize commas as single-character tokens too. At the end, append one
+`End` token with position equal to the input length.
 
 ### 4.6. Number rules
 
@@ -158,8 +129,8 @@ At the end, append an "end of input" unit.
 
 ### 4.8. Error handling
 
-**Layer 1 does not throw.** Invalid characters become "invalid" units. The
-decision about whether that is a fatal error belongs to Layer 2.
+Invalid input characters become `Invalid` tokens rather than lexer
+exceptions. The parser reports them as syntax errors.
 
 ### 4.9. Why always append "end of input"
 
@@ -170,11 +141,11 @@ check would be `if (pos >= tokens.size())` — error-prone. With `End` — clean
 
 Write tests **before** the implementation. At minimum:
 
-- `"42"` → one Number unit with value 42, plus End.
-- `"3.14"` → one Number unit with value 3.14.
+- `"42"` → one Number token with text `42`, plus End.
+- `"3.14"` → one Number token with text `3.14`, plus End.
 - `"+-*/^"` → five operator units, plus End.
 - `"(,)"` → three units: LeftParen, Comma, RightParen, plus End.
-- `"sin"` → one Identifier unit with text `"sin"`.
+- `"sin"` → one Identifier token with text `sin`, plus End.
 - `"2 + x * 3"` → Number, Plus, Identifier, Star, Number, End.
 - `"  1  +  2  "` → Number, Plus, Number, End (whitespace ignored).
 - `"2 @ 2"` → Number, Invalid, Number, End.
@@ -250,8 +221,9 @@ This is the trickiest part. In `2 ^ 3 ^ 2`:
 - **Left-associative** would give `(2 ^ 3) ^ 2 = 64` — **wrong**.
 - **Right-associative** gives `2 ^ (3 ^ 2) = 512` — **correct**.
 
-The trick: in `ParsePower`, after seeing `^`, call `ParseUnary` for the right
-operand, **not** `ParsePower`. This allows chaining `^` to the right.
+Parse at most one `^` per invocation and call `ParseUnary` on its right side.
+That can reach `ParsePower` again, grouping powers to the right while also
+allowing a signed exponent, as in `2^-3`.
 
 ### 5.7. Precedence of `-2 ^ 2`
 
@@ -260,7 +232,8 @@ Because unary minus sits **below** power in the grammar, `-2 ^ 2` parses as
 
 ### 5.8. Error handling
 
-**Throw `std::runtime_error`** with a message that includes the position. The
+A `std::runtime_error` is one option for reporting syntax errors. Include the
+zero-based position in the original input, using the input length at EOF. The
 following situations must be errors:
 
 | Input | Reason |
@@ -277,8 +250,11 @@ Example messages:
 ```
 Unexpected token at position 4: '<lexeme>'
 Expected ')' at position 7
-Unexpected end of input
+Unexpected end of input at position 3
 ```
+
+Before returning the root, require that the next token is `End`. This catches
+extra input such as `2 2` that a prefix parse might otherwise ignore.
 
 ### 5.9. Test scenarios
 
@@ -315,8 +291,8 @@ You have several options:
 - **`dynamic_cast` + if-chain** (simplest for small projects).
 - **Variant + `std::visit`** (if you used `std::variant` for the tree).
 
-For v0.1, **any is fine**. `dynamic_cast` is the fastest to write, but
-virtual methods age better. Pick one and be consistent.
+Pick a traversal that matches the node representation and keep the parser
+independent of evaluation.
 
 ### 6.4. Behavior
 
@@ -372,7 +348,7 @@ Minimum set:
 
 ---
 
-## 7. Application — REPL
+## 7. Front ends — planned engine integration
 
 ### 7.1. Responsibility
 
@@ -386,12 +362,13 @@ Reads a line, parses, evaluates, prints. Loops until `exit` or EOF.
 4. On empty line — continue.
 5. Parse → evaluate → print `= <result>`.
 6. On any exception — print `Error: <what>` and continue.
-7. Between runs, variables `pi` and `e` are preset.
+7. Initialize the evaluation context with `pi` and `e` when the app starts.
 
 ### 7.3. Error handling
 
-**Never crash.** Catch `std::exception` (and its subclasses), print, continue.
-The REPL must survive any input.
+Handle expected input errors at the UI boundary: print the error on its own
+line in the CLI and show it in the status area in the TUI. Keep accepting
+input. The TUI's Enter handler should call the same engine API as the CLI.
 
 ### 7.4. Constants
 
@@ -418,13 +395,16 @@ Write tests **layer by layer**, and within each layer — **test by test**.
 
 ### 8.2. Test file organization
 
-One test file per layer, in `tests/`:
+Suggested new files, one per layer in `tests/`:
 
 - `test_<layer1>.cpp`
 - `test_<layer2>.cpp`
 - `test_<layer3>.cpp`
 
-Each file uses Catch2, no `main()` — Catch2 provides one.
+Register the files explicitly in `tests/CMakeLists.txt`. The current Catch2
+target is legacy-only; give the new engine tests a target that also works
+with `TESSERA_BUILD_LEGACY=OFF`. Catch2 provides `main()` via
+`Catch2::Catch2WithMain`.
 
 ### 8.3. Test naming
 
@@ -434,7 +414,7 @@ Test case names should describe the behavior:
 "Layer1: integer number"
 "Layer1: decimal number"
 "Layer2: unary minus applies to the value on the right"
-"Layer3: power is right-associative"
+"Layer3: division by zero reports an error"
 ```
 
 ### 8.4. Assertions
@@ -463,15 +443,16 @@ Or run the test binary directly:
 
 ### 8.6. Coverage (optional)
 
-For CI, measure coverage with `llvm-cov` (macOS) or `lcov` (Linux). Target:
-≥ 80 % for Layers 1–2, ≥ 90 % for Layer 3.
+Coverage measurement is not part of today's CI. See the goals in the
+[technical specification](TechSpecific%20-%20v0.1.md#74-coverage-targets).
 
 ---
 
 ## 9. Common pitfalls
 
-1. **Right-associativity of `^`.** If you write `ParsePower` calling itself
-   recursively, you will get left-associativity. Call `ParseUnary` on the right.
+1. **Right-associativity of `^`.** A loop that repeatedly folds the next
+   exponent onto the existing left subtree produces left-associativity.
+   Use the grammar's single optional `^` followed by a recursive right operand.
 
 2. **Unary minus precedence.** `-2 ^ 2` is `-4`, not `4`. The grammar has
    unary below power.
@@ -486,7 +467,7 @@ For CI, measure coverage with `llvm-cov` (macOS) or `lcov` (Linux). Target:
    twelve. Your number scanner must stop at non-digits.
 
 6. **Empty input.** Empty string → Layer 1 returns `[End]` → Layer 2 should
-   throw `Unexpected end of input`.
+   throw `Unexpected end of input at position 0`.
 
 7. **Trailing garbage.** `2 2` → Layer 2 must throw on the second `2`.
 
@@ -500,49 +481,13 @@ For CI, measure coverage with `llvm-cov` (macOS) or `lcov` (Linux). Target:
 
 ---
 
-## 10. Definition of done for v0.1
+## 10. Before wiring a front end
 
-A version is done when **all** of these are true:
+1. Verify complete token sequences, including exactly one `End`.
+2. Verify AST shape and the first unexpected token for malformed input.
+3. Verify numeric results, variable lookups and evaluation errors.
+4. Test result/error output in the CLI and TUI separately.
 
-- [ ] All tests are green (`ctest --preset macos-debug`).
-- [ ] The REPL handles `2+2*3`, `sqrt(16)`, `sin(pi/2)`, `2^3^2`.
-- [ ] The REPL does not crash on any input.
-- [ ] `-Werror` clean (`cmake --preset linux-debug-strict`).
-- [ ] ASan clean (`cmake --preset macos-debug-asan`).
-- [ ] README updated.
-- [ ] CI (GitHub Actions) green on all three platforms.
-- [ ] Tag `v0.1.0` created, GitHub Release published.
-
----
-
-## 11. Build system recap
-
-The project is built with CMake and produces **four artifacts** from one
-source tree:
-
-| Artifact | Type | Purpose |
-|---|---|---|
-| `TesseraCore` | library (static by default, shared via `-DBUILD_SHARED_LIBS=ON`) | reusable core |
-| `tessera` | executable | the REPL, links against `TesseraCore` |
-| `tessera_sandbox` | executable | your private experiments |
-| `tessera_core_tests` | executable | tests, links against `TesseraCore` |
-
-To consume `TesseraCore` from another CMake project:
-
-```cmake
-find_package(Tessera REQUIRED)
-target_link_libraries(myapp PRIVATE Tessera::Core)
-```
-
-Nothing about the build needs to change while you work — `GLOB_RECURSE` picks
-up new `.cpp` files automatically.
-
----
-
-## 12. How to work with the mentor
-
-- You write the code. The mentor reviews it.
-- You send **attempts** with **precise questions** — not "give me the code".
-- You ask about **concepts** — not ready-made solutions.
-- When stuck: send the current attempt, the failing test output, and one
-  sentence explaining what you expected. The mentor gives a hint.
+See [CMake targets and SDK setup](CMake-Cheatsheet.md) and
+[CI and releases](CI-CD.md). Build and startup checks are not a substitute
+for these planned engine tests.

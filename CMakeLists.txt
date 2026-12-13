@@ -40,6 +40,7 @@ endif()
 # ============================================================
 option(TESSERA_BUILD_LIBRARY      "Build Tessera library"                     ON)
 option(TESSERA_BUILD_APP          "Build main executable"                     ON)
+option(TESSERA_BUILD_TUI          "Build the optional FTXUI interface"        OFF)
 option(TESSERA_BUILD_SANDBOX      "Build sandbox executable"                  ON)
 option(TESSERA_BUILD_TESTS        "Build tests"                               ON)
 option(TESSERA_WARNINGS_AS_ERRORS "Treat warnings as errors"                  OFF)
@@ -90,10 +91,12 @@ if(TESSERA_BUILD_LIBRARY)
 
     file(GLOB_RECURSE TESSERA_CORE_SOURCES CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/src/current/*.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/common/*.cpp"
     )
 
     file(GLOB_RECURSE TESSERA_CORE_HEADERS CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/include/tessera/current/*.hpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/include/common/*.hpp"
     )
 
     if(TESSERA_BUILD_LEGACY)
@@ -192,7 +195,11 @@ if(TESSERA_BUILD_APP AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/app/CMakeLists.txt"
     add_subdirectory(app)
 endif()
 
-if(TESSERA_BUILD_SANDBOX AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/sandbox/CMakeLists.txt")
+if(TESSERA_BUILD_TUI)
+    add_subdirectory(app/tui)
+endif()
+
+if(TESSERA_BUILD_SANDBOX AND TESSERA_BUILD_LEGACY AND TARGET TesseraCore AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/sandbox/CMakeLists.txt")
     add_subdirectory(sandbox)
 endif()
 
@@ -232,6 +239,7 @@ if(PROJECT_IS_TOP_LEVEL)
     message(STATUS "  Compiler   : ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")
     message(STATUS "  Library    : ${TESSERA_BUILD_LIBRARY} (${_tessera_lib_type})")
     message(STATUS "  App        : ${TESSERA_BUILD_APP}")
+    message(STATUS "  TUI        : ${TESSERA_BUILD_TUI}")
     message(STATUS "  Sandbox    : ${TESSERA_BUILD_SANDBOX}")
     message(STATUS "  Tests      : ${TESSERA_BUILD_TESTS}")
     message(STATUS "  Werror     : ${TESSERA_WARNINGS_AS_ERRORS}")

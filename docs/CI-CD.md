@@ -1,6 +1,6 @@
 # CI and releases
 
-CI builds and runs CTest on Linux, macOS, and Windows for pull requests and
+[CI](../.github/workflows/ci.yml) builds and runs CTest on Linux, macOS, and Windows for pull requests and
 pushes to `main`. It can also be started manually in GitHub Actions. Linux has
 additional ASan/UBSan coverage. The aggregate `CI required` check fails if
 any platform or repository hygiene check fails.
@@ -11,9 +11,18 @@ executable, and verifies that a separate CMake project can find and use the
 installed `Tessera::Core` target. These checks do not by themselves publish a
 release or assert that the math evaluator already exists.
 
-The CLI tests cover startup, EOF, blank input, and stopping at `exit`. Add
-tests around the current lexer, parser, and evaluator when those features land.
-The legacy context also has regression tests for variables and constants.
+The test matrix builds the Debug presets, including the optional FTXUI
+executable. The current tests cover:
+
+- CLI startup, EOF, blank input, and stopping at `exit`.
+- TUI startup with `--help`. It checks that the banner appears, not
+  interactive rendering or calculation.
+- Legacy context variables and constants.
+
+The packaged release build disables legacy and builds the plain `tessera`
+CLI. **The archives do not include `tessera_tui` or the SDK.** The installed
+SDK smoke test is a separate CI step. To build the TUI locally, follow the
+[quick start](CMake-Short%20Build.md).
 
 The hygiene check rejects files already tracked despite matching `.gitignore`,
 including local `.codex/` folders and build output. Ignoring a file does not
@@ -31,8 +40,9 @@ can review. Do not create a duplicate ruleset or select individual matrix jobs.
 
 ## Automatic prereleases from main
 
-A successful CI run triggered by a push to `main` launches a separate
-**Prerelease** workflow. It publishes one editable GitHub prerelease with the
+A successful CI run triggered by a push to `main` qualifies for publication
+by the separate [Prerelease](../.github/workflows/prerelease.yml) workflow.
+That includes documentation-only pushes to `main` because CI has no path filter. It publishes one editable GitHub prerelease with the
 tag `build-<full-commit-SHA>` pointing to the tested commit. There is no manual
 tag step for prereleases, and they are never marked **Latest**. Pull requests,
 manual CI runs and stable tag builds do not trigger this workflow.
@@ -60,8 +70,10 @@ git tag -a v0.1.0 -m "Tessera v0.1.0"
 git push origin refs/tags/v0.1.0
 ```
 
-The stable tag must match the CMake version. The release workflow repeats CI,
+The stable tag must match the CMake version, and its commit must be in
+`main` history. The [release workflow](../.github/workflows/release.yml) repeats CI,
 checks that each packaged CLI starts, then creates a GitHub Release with
-Linux x86_64, macOS Universal, and Windows x64 archives and SHA-256 checksums.
+Linux x86_64, macOS Universal, and Windows x64 CLI archives and
+`SHA256SUMS.txt`.
 This uses GitHub's built-in token. It does not publish to stores or sign/notarize
 binaries. A successfully built release is not proof that the parser is complete.
