@@ -41,3 +41,12 @@ if(TARGET tessera_tui)
         TIMEOUT 5
     )
 endif()
+
+if(TARGET tessera_sandbox_tui)
+    add_test(NAME tessera.sandbox_tui_legacy_eval
+        COMMAND "${CMAKE_COMMAND}"
+            "-DSANDBOX_TUI=$<TARGET_FILE:tessera_sandbox_tui>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/sandbox_tui_smoke.cmake"
+    )
+    set_tests_properties(tessera.sandbox_tui_legacy_eval PROPERTIES TIMEOUT 10)
+endif()
