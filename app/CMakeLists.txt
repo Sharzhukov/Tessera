@@ -6,7 +6,9 @@ else()
     add_executable(tessera "${CMAKE_CURRENT_BINARY_DIR}/_placeholder.cpp")
 endif()
 
-target_link_libraries(tessera PRIVATE Tessera::Core)
+if(TARGET TesseraCore)
+    target_link_libraries(tessera PRIVATE Tessera::Core)
+endif()
 
 tessera_apply_warnings(tessera)
 tessera_apply_sanitizers(tessera)

@@ -44,18 +44,14 @@ private:
 
 
     bool searchDouble() {
-        if (isPunct(m_userDataInput)) return true;
-        else {
-            int i = 0;
-
-            isMath(char ch)
-        }
+        // TODO: inspect the expression for numeric tokens after lexing.
+        return isPunct(m_userDataInput);
     }
 
 public:
     bool userDataInput(std::string userData) {
-
-        std::isspace(userData[0]);
+        // TODO: validate and parse this input.
+        (void)userData;
         return true;
     }
 };

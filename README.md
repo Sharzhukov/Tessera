@@ -107,6 +107,17 @@ Bye.
 
 The planned v0.1 evaluator will return `8` for `2 + 2 * 3`, `1` for `sin(pi / 2)`, and an error for `1 / 0`.
 
+## Terminal UI (FTXUI)
+
+The debug presets also build `tessera_tui` in the same `bin` directory as
+`tessera`. Run it in an interactive terminal. Type an expression and press Enter;
+press Esc to quit. The UI acknowledges the input, but it does not calculate a
+result until the new evaluator is connected. The regular CLI is unchanged.
+
+For custom builds, enable it with `-DTESSERA_BUILD_TUI=ON`. The first TUI build
+fetches the pinned FTXUI source. Pass `-DTESSERA_BUILD_TUI=OFF` to skip it,
+including with a debug preset. Release presets still build the plain CLI.
+
 ## 🧪 What CI checks
 
 GitHub Actions builds on Linux, macOS, and Windows, runs CTest, and checks that the packaged CLI starts and exits. Linux also runs ASan and UBSan. The current tests do **not** check expression evaluation.

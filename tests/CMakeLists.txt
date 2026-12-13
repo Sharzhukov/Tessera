@@ -31,3 +31,13 @@ if(TARGET tessera)
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli_smoke.cmake"
     )
 endif()
+
+if(TARGET tessera_tui)
+    add_test(NAME tessera.tui_help
+        COMMAND $<TARGET_FILE:tessera_tui> --help
+    )
+    set_tests_properties(tessera.tui_help PROPERTIES
+        PASS_REGULAR_EXPRESSION "Tessera TUI"
+        TIMEOUT 5
+    )
+endif()
