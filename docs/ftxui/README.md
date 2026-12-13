@@ -26,7 +26,7 @@ tar -xJf docs/ftxui/ftxui-6.1.9-docs.tar.xz -C .
 | `Component` | `Input` для ввода, `Renderer` для отрисовки, `CatchEvent` для обработки клавиш. |
 | `DOM` | `hbox` и `vbox` для расположения элементов; `text`, `border`, `flex` для оформления. |
 | `Screen` | Терминальный экран и отрисовка. В Tessera цикл ввода и отрисовки ведёт `ScreenInteractive`. |
-| `Examples` | Готовые небольшие примеры. Для начала подойдут `input.cpp`, `vbox_hbox.cpp` и `catch_event.cpp`. |
+| `Examples` | Готовые небольшие примеры. Для начала подойдут `input.cpp`, `vbox_hbox.cpp` и `focus.cpp`. |
 
 Сравни примеры с [текущим экраном Tessera](../../app/tui/main.cpp).
 У нас `Input` хранит строку, `Renderer` строит представление, а `CatchEvent`
