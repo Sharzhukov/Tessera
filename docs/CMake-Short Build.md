@@ -38,3 +38,5 @@ cmake --build --preset macos-debug --target tessera
 Чтобы вернуть исходные настройки этого пресета, выполни `cmake --preset macos-debug --fresh` и собери заново.
 
 Дальше: [шпаргалка CMake](CMake-Cheatsheet.md) · [CI и релизы](CI-CD.md) · [спецификация v0.1](TechSpecific%20-%20v0.1.md).
+
+Полный справочник по библиотеке: [FTXUI 6.1.9](ftxui/README.md).
