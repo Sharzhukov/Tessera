@@ -143,6 +143,8 @@ GitHub Actions builds on Linux, macOS, and Windows, runs CTest, and checks that 
 - [Code specification v0.1](docs/Code-Spec-v0.1.md) — design of the expression engine
 - [CMake cheatsheet](docs/CMake-Cheatsheet.md) — build commands reference
 - [CI and releases](docs/CI-CD.md) — pull request checks and tagged builds
+- [FTXUI reference](docs/ftxui/README.md) — terminal UI
+- [raylib reference](docs/raylib/README.md) — offline API and examples for a future windowed UI
 
 ---
 
