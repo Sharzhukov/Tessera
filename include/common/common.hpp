@@ -21,12 +21,12 @@
 #include "AtomData.hpp"
 
 namespace tessera {
-    namespace current {
+    inline namespace current {
         namespace common {}
         namespace components {}
         namespace core {}
     }
-    inline namespace legacy {
+    namespace legacy {
         namespace components {}
         namespace core {}
     }

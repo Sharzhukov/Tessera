@@ -29,15 +29,3 @@
 #include <map>
 #include <cctype>
 #include <stdexcept>
-
-namespace tessera {
-    namespace current {
-        namespace common {}
-        namespace components {}
-        namespace core {}
-    }
-    inline namespace legacy {
-        namespace components {}
-        namespace core {}
-    }
-}

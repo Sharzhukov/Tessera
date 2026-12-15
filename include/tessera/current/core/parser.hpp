@@ -20,38 +20,62 @@
 #include <cctype>
 #include <cstddef>
 #include <string>
+#include <string_view>
+#include <utility>
+#include <algorithm>
 #include <tessera/current/core/lexer.hpp>
 #include <tessera/current/core/context.hpp>
-#include <utility>
 
 class Parser {
-private:
-    std::string m_userDataInput;
-
-    size_t isPunct(char ch) {
-        std::string punctChars = "\"#$&';?@\\_`|~";
-        return (punctChars.find(ch) != std::string::npos);
-    }
-    size_t isPunct(std::string str) {
-        std::string punctChars = "\"#$&';?@\\_`|~";
-        return ((punctChars.find(str) != std::string::npos)) ? (true) : (false);
-    }
-    size_t isMath(char ch) {
-        std::string mathСhars = "+-*/=%^<>()[]{}!";
-        return (mathСhars.find(ch) != std::string::npos);
-    }
-
-
-
-    bool searchDouble() {
-        // TODO: inspect the expression for numeric tokens after lexing.
-        return isPunct(m_userDataInput);
-    }
-
 public:
-    bool userDataInput(std::string userData) {
-        // TODO: validate and parse this input.
-        (void)userData;
-        return true;
+    Parser() { m_userDataLine.clear(); }
+    void f_inputUserDataLine(std::string& userDataLine) {
+        m_userDataLine = userDataLine;
+    }
+
+    std::pair<std::string, bool> f_checkLine(std::string& checkUserLine) {
+        f_clearSpace(m_userDataLine);
+        if (f_checkForPunct(checkUserLine)) { return {"Puncts for line", true}; }
+        if (f_checkForMath(checkUserLine)) { return {"Double math symbol", true}; }
+
+        return {"None", false};
+    }
+
+
+    std::string& f_getUserDataLine() { return m_userDataLine; }
+
+
+private:
+    std::string m_userDataLine;
+
+    bool f_isMath(const char ch) {
+        std::string mathСhars = "+-*/=%^<>()[]{}!";
+        return mathСhars.find_first_of(ch) != std::string::npos;
+    }
+
+    bool f_checkForMath(const std::string& lineForSearch) {
+        std::string mathСhars = "+-*/=%^<>()[]{}!";
+        size_t tmp_currentChars = 0;
+        size_t tmp_nextChars = 0;
+
+        for (int i = 0; i < lineForSearch.size(); ++i) {
+            tmp_currentChars = lineForSearch.find_first_of(mathСhars, i);
+            if ((tmp_currentChars + 1) == lineForSearch.size()) { break; }
+            tmp_nextChars = lineForSearch.find_first_of(mathСhars, (tmp_currentChars + 1));
+            if ((tmp_currentChars + 1) == tmp_nextChars) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    bool f_checkForPunct(const std::string& lineForSearch) {
+        std::string tmp_punctSearch = "\"#$&';?@\\_`|~";
+        return (lineForSearch.find_first_of(tmp_punctSearch) == std::string::npos) ? (false) : (true);
+    }
+
+    void f_clearSpace(std::string& lineForClear) {
+        std::erase(lineForClear, ' ');
     }
 };

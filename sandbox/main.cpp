@@ -17,13 +17,24 @@
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 #include <cstdlib>
-#include <cstdlib>
-#include <iostream>
-#include <string>
+#define CURRENT_PROJECT true
+#if CURRENT_PROJECT
+#include <tessera/current/core/lexer.hpp>
+#include <tessera/current/core/parser.hpp>
+
+#else
 #include <tessera/legacy/core/lexer.hpp>
 #include <tessera/legacy/core/parser.hpp>
 
+#endif
+
 int main() {
+    #if CURRENT_PROJECT
+    //tessera::current::core::lexer lex;
+    tessera::current::core::parser pars;
+
+
+    #else
     tessera::legacy::core::lexer lex;
     tessera::legacy::core::parser pars;
 
@@ -48,7 +59,7 @@ int main() {
         std::cin.get();
         std::system("clear");
     }
-
+    #endif
 
     return 0;
 }
